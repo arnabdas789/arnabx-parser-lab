@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>ArnabX Parser Lab | Regex, URL & CSV Studio</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+    body{background:#050811;color:#f8fafc;padding:1.5rem;max-width:1150px;margin:auto}
+    header{margin-bottom:1.5rem;border-bottom:1px solid #1e293b;padding-bottom:1rem}
+    h1{color:#f472b6;font-size:1.8rem} p{color:#94a3b8;font-size:0.9rem;margin-top:0.3rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.25rem}
+    .card{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:1.3rem}
+    h2{color:#38bdf8;font-size:1.1rem;margin-bottom:0.6rem}
+    input,textarea,button{width:100%;padding:0.68rem;margin-top:0.55rem;border-radius:8px;border:1px solid #334155;background:#050811;color:#fff;font-size:0.88rem}
+    button{background:#db2777;border:none;font-weight:bold;cursor:pointer}
+    pre{margin-top:0.8rem;padding:0.75rem;background:#050811;border-radius:8px;font-size:0.82rem;overflow-x:auto;color:#f9a8d4;border:1px solid #1e293b}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🔍 ArnabX Parser Lab</h1>
+    <p>Live Regex Tester · Deep URL & Query-String Decompiler · CSV-to-JSON Converter</p>
+  </header>
+  <div class="grid">
+    <div class="card">
+      <h2>🧩 Live Regex Pattern Tester</h2>
+      <input id="rxPat" value="\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b" oninput="runRx()">
+      <input id="rxFlags" value="g" placeholder="Flags (g, i, m)" oninput="runRx()">
+      <textarea id="rxTxt" rows="3" oninput="runRx()">Contact arnab@dev.io or support@arnabx.org for API access.</textarea>
+      <pre id="rxOut"></pre>
+    </div>
+    <div class="card">
+      <h2>🔗 Deep URL & Query Parser</h2>
+      <input id="urlIn" value="https://arnabx.io" oninput="runUrl()">
+      <pre id="urlOut"></pre>
+    </div>
+    <div class="card">
+      <h2>🧾 CSV → JSON Converter</h2>
+      <textarea id="csvIn" rows="4">name,role,stars&#10;Nexus,WebOS,12&#10;Sentinel,SRE,9</textarea>
+      <button onclick="runCsv()">Convert to JSON</button>
+      <pre id="csvOut"></pre>
+    </div>
+  </div>
+  <script>
+    function runRx(){
+      try {
+        const re = new RegExp(rxPat.value, rxFlags.value);
+        const matches = [...rxTxt.value.matchAll(re)].map(m => m[0]);
+        rxOut.textContent = `Matches (${matches.length}):\n` + JSON.stringify(matches, null, 2);
+      } catch(e) { rxOut.textContent = 'Regex Error: ' + e.message; }
+    }
+    function runUrl(){
+      try {
+        const u = new URL(urlIn.value);
+        const params = Object.fromEntries(u.searchParams.entries());
+        urlOut.textContent = JSON.stringify({protocol:u.protocol, host:u.host, path:u.pathname, hash:u.hash, query:params}, null, 2);
+      } catch(e) { urlOut.textContent = 'Invalid URL'; }
+    }
+    function runCsv(){
+      const lines = csvIn.value.trim().split('\n').map(r => r.split(','));
+      const headers = lines[0] || [];
+      const data = lines.slice(1).map(row => Object.fromEntries(headers.map((h,i) => [h.trim(), (row[i]||'').trim()])));
+      csvOut.textContent = JSON.stringify(data, null, 2);
+    }
+    runRx(); runUrl(); runCsv();
+  </script>
+</body>
+</html>
