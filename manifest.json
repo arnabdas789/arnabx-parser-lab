@@ -1,0 +1,9 @@
+{
+  "name": "ArnabX Parser Lab",
+  "short_name": "Parser Lab",
+  "description": "Live Regex Pattern Tester, Deep URL Parser & CSV-to-JSON Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050811",
+  "theme_color": "#38bdf8"
+}
